@@ -35,6 +35,12 @@ Documentos relacionados: [concepto para el formulario](../Concept%20Solution%20N
 
 | Fecha | Decisión |
 |---|---|
+| 2026-11-27 | **Laboratorio construido** en `lab/` (ver `lab/README.md`) y primer reporte en `lab/reporte/reporte_calidad.md`. El usuario pidió hacerlo con lo ya conversado: Q7, Q10, Q11 (parcial), Q12, Q14, Q15, Q16, Q17 y Q19 se adoptaron con su recomendación. |
+| 2026-11-27 | **Q8 reemplazada:** el optimizador ya no solo minimiza el interés. Primero maximiza la holgura mínima (iguala la relación cuota/UN) y después minimiza el costo. La v1 llevaba cada cuota al tope y dejaba 6 % de holgura frente a un error del ciclo de ~20 %. |
+| 2026-11-27 | **Q9 adoptada:** sin plan factible se reporta "no factible" con diagnóstico y monto máximo; nunca se degrada a cuota fija. |
+| 2026-11-27 | **Q18 reemplazada:** BCRPData no tiene serie mensual de arándano ni series de La Libertad. El caso agrícola principal pasa a **espárrago en Virú** (serie nacional PN01792AM). Rubros: espárrago, transporte de carga agrícola (PBI agrícola), bodega (PBI comercio), librería y restaurante en Huanchaco (calendario comercial, supuesto). |
+| 2026-11-27 | Optimizador con `scipy.optimize.milp` (HiGHS) en lugar de PuLP: PuLP 4 cambió su API. |
+| 2026-11-27 | Se leyó la plataforma de equipos (reto, 10 FAQ, comunicados, formulario) y se volcó en `inforeto.md`. Cierre real del Concept Solution: **viernes 27 nov, 9:00 a. m.**; el formulario estaba en borrador con 1/11 campos. Playwright se instaló en el Python 3.13 local (antes no estaba). |
 | 2026-11-26 | Harness de Claude Code montado: 19 skills en `.claude/skills/`, hook que bloquea comandos git destructivos, tracker de issues en markdown local (`.scratch/`), domain docs single-context. |
 | 2026-11-26 | El factor se verifica **por periodo** (más estricto que "por etapa", así que cumple la FAQ). La **etapa** (cima, valle, transición) es solo una etiqueta para explicar. |
 | 2026-11-26 | Calendario de pagos: el asesor lo define (respuesta inicial a Q5). *Pendiente de revisión en Q13: que el sistema lo proponga desde el ciclo.* |
@@ -56,11 +62,28 @@ Documentos relacionados: [concepto para el formulario](../Concept%20Solution%20N
 | SBS (tasas por tipo de crédito) | Timeout con curl | Probar con Playwright. |
 | Caja Trujillo (web) | Error 500 a curl | No se encontró su PDF de "fórmulas y ejemplos". Sí existen los de **CMAC Tacna** y **Efectiva** (misma metodología regulada por la SBS), útiles como verdad independiente del motor. |
 
-Entorno local: Python 3.13 con pandas, numpy, openpyxl y Playwright. Faltan scipy, statsmodels, PuLP, OR-Tools y el SDK de Anthropic. **No hay `ANTHROPIC_API_KEY`.**
+Entorno local (actualizado el 2026-11-27): Python 3.13 con pandas, numpy, scipy, statsmodels, matplotlib, pytest y Playwright. **No hay `ANTHROPIC_API_KEY`** ni CLI `claude` en el PATH.
+
+## Resultados del laboratorio (2026-11-27, semilla 2026, 250 clientes sintéticos)
+
+| Hipótesis | Resultado | Veredicto |
+|---|---|---|
+| H1 · Ciclo | El error de la UN baja entre 6 % y 68 % frente al promedio actual; gana al sector solo en 5/5 rubros; cobertura de la banda 85 %. | No cumple, solo por la bodega (ciclo plano). |
+| H2 · Plan | Con el monto que hoy se aprobaría, el 59 % no tiene plan factible y los periodos sobre el factor bajan solo 24 %. | No cumple. |
+| H3 · Discrepancias | Recall 87 %, falsos positivos 7 %. | Cumple. |
+| H4 · Agente | 0 falsas alarmas en 72 explicaciones; detecta el 100 % de las cifras alteradas. | Cumple (solo el validador; el LLM real no se probó). |
+
+Hallazgos:
+- El mayor riesgo es el **monto** aprobado con la UN promedio, no el reparto de las cuotas. La cuota fija con ese monto supera el factor en 7.4 de 12 meses en los casos no factibles.
+- Exploratorio: con un monto que la cuota fija soporta mes a mes, el plan adaptado reduce 58 % los periodos sobre el factor y 66 % los impagos, y es mejor en los 4 escenarios. Pendiente: pre-registrarlo.
+- La TCEA no depende de la estructura del plan (sin seguros es exactamente la TEA).
+- Las series nacionales no muestran El Niño 2017. El escenario usa un choque supuesto; para la final hacen falta datos regionales (síntesis BCRP La Libertad, MIDAGRI).
+
+Siguiente paso sugerido: pre-registrar H2 con un monto sostenible, conseguir una API key para medir el LLM real y probar periodos no mensuales (Q13).
 
 ## Preguntas abiertas del grill (ronda 1, enviada el 2026-11-26)
 
-Recomendación entre paréntesis. Ninguna está respondida todavía.
+Recomendación entre paréntesis. *Actualización del 2026-11-27: el laboratorio adoptó estas recomendaciones, salvo Q8 y Q18 (reemplazadas, ver decisiones) y Q13 (pendiente).*
 
 - **Q7:** hipótesis H1 (ciclo), H2 (plan), H3 (discrepancias) y H4 (agente), con umbrales fijados antes de correr. (TCEA ≤ +3 pp; recall de discrepancias ≥ 0.8 con falsos positivos ≤ 10 %; 0 cifras inventadas.)
 - **Q8:** el optimizador minimiza el interés total, con el factor del asesor como restricción dura por periodo, más los límites de concentración y de gracia. (Sí.)

@@ -1,0 +1,8 @@
+numpy
+pandas
+scipy>=1.9
+statsmodels
+matplotlib
+requests
+pytest
+anthropic  # opcional, solo para probar el agente con un LLM real
